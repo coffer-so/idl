@@ -1,0 +1,246 @@
+{
+  "address": "8iQtGj9mcUfFUGaiCpPy89swC3s8YTC8FhVZWfgeZhwu",
+  "metadata": {
+    "name": "coffer_pool",
+    "version": "0.5.1",
+    "spec": "0.1.0",
+    "description": "Coffer Pool DEX - Multi-pool CLMM"
+  },
+  "instructions": [
+    {
+      "name": "add_liquidity",
+      "docs": [
+        "Deposit a proportional basket into a seeded pool; any user.",
+        "`token_amounts` are debit ceilings; `minimum_lp_amount` bounds the net LP mint."
+      ],
+      "discriminator": [
+        181,
+        157,
+        89,
+        67,
+        143,
+        182,
+        52,
+        72
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "docs": [
+            "Pool account targeted by this operation."
+          ],
+          "writable": true
+        },
+        {
+          "name": "lp_mint",
+          "docs": [
+            "Pool LP mint whose supply prices proportional liquidity."
+          ],
+          "writable": true
+        },
+        {
+          "name": "user_lp_account",
+          "docs": [
+            "User-owned destination for newly minted LP tokens."
+          ],
+          "writable": true
+        },
+        {
+          "name": "user",
+          "docs": [
+            "User signer authorizing the gross input debit and LP destination."
+          ],
+          "signer": true
+        },
+        {
+          "name": "token_program",
+          "docs": [
+            "Token program of the LP mint; per-token programs come via `remaining_accounts`."
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "token_amounts",
+          "type": {
+            "vec": "u64"
+          }
+        },
+        {
+          "name": "minimum_lp_amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "remove_liquidity",
+      "docs": [
+        "Redeem LP for proportional reserves and surge fees; any LP holder.",
+        "Above `MIN_LP_SUPPLY` the burn is capped at `supply - MIN_LP_SUPPLY`; at or below it the whole source balance must be burned.",
+        "`supply` is the LP mint supply less the vested, not yet burned part of the LP fee stream.",
+        "A burn of that whole supply pays no withdraw fee."
+      ],
+      "discriminator": [
+        80,
+        85,
+        209,
+        72,
+        24,
+        206,
+        177,
+        108
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "docs": [
+            "Pool account targeted by this operation."
+          ],
+          "writable": true
+        },
+        {
+          "name": "lp_mint",
+          "docs": [
+            "Pool LP mint whose supply prices proportional liquidity."
+          ],
+          "writable": true
+        },
+        {
+          "name": "user_lp_account",
+          "docs": [
+            "User-owned LP token account debited when the redeemed LP tokens are burned."
+          ],
+          "writable": true
+        },
+        {
+          "name": "user",
+          "docs": [
+            "Owner of the LP account authorizing its proportional redemption."
+          ],
+          "signer": true
+        },
+        {
+          "name": "token_program",
+          "docs": [
+            "SPL Token or Token-2022 program owning the LP mint and LP token account."
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "lp_amount",
+          "type": "u64"
+        },
+        {
+          "name": "minimum_token_amounts",
+          "type": {
+            "vec": "u64"
+          }
+        }
+      ]
+    },
+    {
+      "name": "swap",
+      "docs": [
+        "Swap between two distinct pool slots; any user owning the input account.",
+        "`minimum_amount_out` bounds the net output after fees."
+      ],
+      "discriminator": [
+        248,
+        198,
+        158,
+        145,
+        225,
+        117,
+        135,
+        200
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "docs": [
+            "Pool account targeted by this operation."
+          ],
+          "writable": true
+        },
+        {
+          "name": "token_mint_in",
+          "docs": [
+            "Mint of the token debited by the swap."
+          ]
+        },
+        {
+          "name": "token_mint_out",
+          "docs": [
+            "Mint of the token received from the swap."
+          ]
+        },
+        {
+          "name": "user_token_account_in",
+          "docs": [
+            "User's input-token account. Mint and owner cross-checked."
+          ],
+          "writable": true
+        },
+        {
+          "name": "user_token_account_out",
+          "docs": [
+            "User-owned destination for output tokens."
+          ],
+          "writable": true
+        },
+        {
+          "name": "vault_in",
+          "docs": [
+            "Pool input vault; ATA derivation checked in the handler."
+          ],
+          "writable": true
+        },
+        {
+          "name": "vault_out",
+          "docs": [
+            "Pool vault debited for output tokens."
+          ],
+          "writable": true
+        },
+        {
+          "name": "user",
+          "docs": [
+            "User signer authorizing the input debit and output destination."
+          ],
+          "signer": true
+        },
+        {
+          "name": "token_program_in",
+          "docs": [
+            "Token program owning the input mint and token accounts."
+          ]
+        },
+        {
+          "name": "token_program_out",
+          "docs": [
+            "Token program owning the output mint and token accounts."
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "amount_in",
+          "type": "u64"
+        },
+        {
+          "name": "minimum_amount_out",
+          "type": "u64"
+        },
+        {
+          "name": "token_in_index",
+          "type": "u8"
+        },
+        {
+          "name": "token_out_index",
+          "type": "u8"
+        }
+      ]
+    }
+  ]
+}
